@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import getProfile from "@/app/admin/action/actions";
 
 type SummaryCard = {
   title: string;
@@ -131,11 +132,20 @@ const approvalsTable = [
   },
 ];
 
-export function AdminDashboardOverview() {
+export async function AdminDashboardOverview() {
+  const user = await getProfile();
+  console.log(user);
+
+  if (!user) {
+    return <div>Please log in to view the dashboard.</div>;
+  }
+
   return (
     <div className="flex flex-1 flex-col space-y-4">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-2xl font-bold tracking-tight">Hi, Welcome back</h2>
+        <h2 className="text-2xl font-bold tracking-tight">
+          Hi, Welcome back, {user.username}
+        </h2>
         <div className="hidden items-center space-x-2 md:flex">
           <Button>Download Report</Button>
         </div>
@@ -182,7 +192,8 @@ export function AdminDashboardOverview() {
               <CardHeader>
                 <CardTitle>Recent Review Queue</CardTitle>
                 <CardDescription>
-                  A template-style recent activity panel for admin approval work.
+                  A template-style recent activity panel for admin approval
+                  work.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -193,10 +204,16 @@ export function AdminDashboardOverview() {
                         {item.initials}
                       </div>
                       <div className="ml-4 space-y-1">
-                        <p className="text-sm leading-none font-medium">{item.name}</p>
-                        <p className="text-muted-foreground text-sm">{item.detail}</p>
+                        <p className="text-sm leading-none font-medium">
+                          {item.name}
+                        </p>
+                        <p className="text-muted-foreground text-sm">
+                          {item.detail}
+                        </p>
                       </div>
-                      <div className="ml-auto text-sm font-medium">{item.amount}</div>
+                      <div className="ml-auto text-sm font-medium">
+                        {item.amount}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -215,7 +232,10 @@ export function AdminDashboardOverview() {
                   <div className="absolute inset-x-4 bottom-4 top-4">
                     <div className="absolute inset-0 grid grid-cols-6 gap-4">
                       {Array.from({ length: 6 }).map((_, index) => (
-                        <div key={index} className="border-l border-dashed border-border" />
+                        <div
+                          key={index}
+                          className="border-l border-dashed border-border"
+                        />
                       ))}
                     </div>
                     <div className="absolute inset-0 flex items-end gap-2">
@@ -256,7 +276,9 @@ export function AdminDashboardOverview() {
                   <div className="flex h-full w-full items-center justify-center rounded-full bg-background">
                     <div className="text-center">
                       <div className="text-3xl font-semibold">278</div>
-                      <div className="text-muted-foreground text-sm">members</div>
+                      <div className="text-muted-foreground text-sm">
+                        members
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -267,7 +289,9 @@ export function AdminDashboardOverview() {
                       <span className={cn("size-3 rounded-full", item.color)} />
                       <div className="flex flex-1 items-center justify-between text-sm">
                         <span>{item.label}</span>
-                        <span className="text-muted-foreground">{item.value}</span>
+                        <span className="text-muted-foreground">
+                          {item.value}
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -302,7 +326,9 @@ export function AdminDashboardOverview() {
                 <TableBody>
                   {approvalsTable.map((row) => (
                     <TableRow key={row.company}>
-                      <TableCell className="font-medium">{row.company}</TableCell>
+                      <TableCell className="font-medium">
+                        {row.company}
+                      </TableCell>
                       <TableCell>{row.type}</TableCell>
                       <TableCell>
                         <StatusPill status={row.status} />
@@ -365,7 +391,9 @@ function StatusPill({ status }: { status: string }) {
 
   return (
     <span className={className}>
-      {status === "Ready to approve" ? <CheckCircle2 className="mr-1 size-3.5" /> : null}
+      {status === "Ready to approve" ? (
+        <CheckCircle2 className="mr-1 size-3.5" />
+      ) : null}
       {status}
     </span>
   );

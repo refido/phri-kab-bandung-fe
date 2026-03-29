@@ -1,5 +1,14 @@
 export type Language = 'id' | 'en';
 
+export type AuthState = {
+  error?: string;
+  success?: boolean;
+} | null;
+
+export interface UserLogin {
+  userLogin: string;
+  password: string;
+}
 export interface Translation {
   id: string;
   en: string;

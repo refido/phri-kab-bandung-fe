@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import { ArrowRight, LayoutDashboard } from "lucide-react";
 
@@ -6,6 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { AdminAuthLayout } from "./admin-auth-layout";
+import {
+  authAction,
+  submitLogin,
+  submitRegister,
+} from "@/app/admin/action/actions";
+import { useActionState } from "react";
 
 type AdminAuthViewProps = {
   mode: "login" | "register";
@@ -51,7 +58,7 @@ const content = {
 export function AdminAuthView({ mode }: AdminAuthViewProps) {
   const isLogin = mode === "login";
   const copy = content[mode];
-
+  const [state, formAction, isPending] = useActionState(authAction, null);
   return (
     <AdminAuthLayout
       topLinkHref={copy.topLinkHref}
@@ -70,7 +77,10 @@ export function AdminAuthView({ mode }: AdminAuthViewProps) {
         <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
 
-      <form className="grid w-full gap-4">
+      <form className="grid w-full gap-4" action={formAction}>
+        <input type="hidden" name="authMode" value={mode} />
+
+        {state?.error && <p className="text-red-500 text-sm">{state.error}</p>}
         {!isLogin ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
@@ -85,13 +95,23 @@ export function AdminAuthView({ mode }: AdminAuthViewProps) {
         ) : null}
 
         <div className="grid gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" placeholder="admin@phri-bandung.id" />
+          <Label htmlFor="email">Username</Label>
+          <Input
+            id="email"
+            // type="email"
+            name="email"
+            placeholder="admin@phri-bandung.id"
+          />
         </div>
 
         <div className="grid gap-2">
           <Label htmlFor="password">Password</Label>
-          <Input id="password" type="password" placeholder="Enter your password" />
+          <Input
+            id="password"
+            type="password"
+            name="password"
+            placeholder="Enter your password"
+          />
         </div>
 
         {!isLogin ? (
@@ -114,8 +134,8 @@ export function AdminAuthView({ mode }: AdminAuthViewProps) {
           </div>
         )}
 
-        <Button asChild className="w-full">
-          <Link href={copy.submitHref}>{copy.submitLabel}</Link>
+        <Button className="w-full" type="submit" disabled={isPending}>
+          {isPending ? "Processing..." : copy.submitLabel}
         </Button>
       </form>
 
@@ -130,13 +150,16 @@ export function AdminAuthView({ mode }: AdminAuthViewProps) {
         </div>
       </div>
 
-      <Button variant="outline" asChild className="w-full">
+      <Button variant="outline" asChild className="w-full" type="submit">
         <Link href={copy.secondaryHref}>{copy.secondaryLabel}</Link>
       </Button>
 
       <div className="text-muted-foreground space-y-2 px-8 text-center text-xs">
         <p>{copy.footer}</p>
-        <p>Template UI only. No Clerk, OTP provider, or backend endpoint is active yet.</p>
+        <p>
+          Template UI only. No Clerk, OTP provider, or backend endpoint is
+          active yet.
+        </p>
       </div>
 
       <p className="text-muted-foreground px-8 text-center text-sm">

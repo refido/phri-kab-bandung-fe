@@ -25,6 +25,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { logout } from "@/app/admin/action/actions";
 
 type AdminDashboardShellProps = {
   children: ReactNode;
@@ -114,7 +115,9 @@ export function AdminDashboardShell({
             </Sheet>
 
             <div className="min-w-0">
-              <p className="text-muted-foreground text-xs">Dashboard / Overview</p>
+              <p className="text-muted-foreground text-xs">
+                Dashboard / Overview
+              </p>
               <h1 className="truncate text-lg font-semibold">{title}</h1>
             </div>
 
@@ -126,7 +129,11 @@ export function AdminDashboardShell({
               />
             </div>
 
-            <Button variant="outline" size="sm" className="hidden md:inline-flex">
+            <Button
+              variant="outline"
+              size="sm"
+              className="hidden md:inline-flex"
+            >
               Download
             </Button>
             <Button variant="outline" size="icon-sm">
@@ -179,7 +186,11 @@ function SidebarContent({ mobile = false }: { mobile?: boolean }) {
 
                   if (item.href) {
                     return (
-                      <Link key={item.title} href={item.href} className={className}>
+                      <Link
+                        key={item.title}
+                        href={item.href}
+                        className={className}
+                      >
                         <Icon className="size-4" />
                         {item.title}
                       </Link>
@@ -213,17 +224,24 @@ function SidebarContent({ mobile = false }: { mobile?: boolean }) {
           <div className="mt-4 flex gap-2">
             <Link
               href="/"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1")}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "flex-1",
+              )}
             >
               Website
             </Link>
-            <Link
-              href="/admin/login"
-              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "flex-1")}
-            >
-              <LogOut className="size-4" />
-              Logout
-            </Link>
+            <form action={logout} className="w-full">
+              <Button
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "flex-1",
+                )}
+              >
+                <LogOut className="size-4" />
+                Logout
+              </Button>
+            </form>
           </div>
         </div>
       </div>
