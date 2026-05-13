@@ -5,7 +5,6 @@ import {
   Building2,
   CalendarDays,
   LayoutDashboard,
-  LogOut,
   Menu,
   MessageSquareText,
   Search,
@@ -14,6 +13,7 @@ import {
   UsersRound,
 } from "lucide-react";
 
+import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -25,11 +25,14 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import type { AuthUser } from "@/types/auth";
 
 type AdminDashboardShellProps = {
   children: ReactNode;
   title: string;
   description: string;
+  user: AuthUser;
+  sessionNotice?: string;
 };
 
 type NavSection = {
@@ -85,12 +88,14 @@ export function AdminDashboardShell({
   children,
   title,
   description,
+  user,
+  sessionNotice,
 }: AdminDashboardShellProps) {
   return (
     <div className="min-h-screen bg-muted/40">
       <div className="grid min-h-screen lg:grid-cols-[280px_1fr]">
         <aside className="hidden border-r bg-background lg:flex lg:flex-col">
-          <SidebarContent />
+          <SidebarContent user={user} />
         </aside>
 
         <div className="flex min-w-0 flex-col">
@@ -109,7 +114,7 @@ export function AdminDashboardShell({
                     Template-aligned admin navigation.
                   </SheetDescription>
                 </SheetHeader>
-                <SidebarContent mobile />
+                <SidebarContent user={user} mobile />
               </SheetContent>
             </Sheet>
 
@@ -138,6 +143,11 @@ export function AdminDashboardShell({
           <main className="flex-1 p-4 lg:p-6">
             <div className="mb-6">
               <p className="text-muted-foreground text-sm">{description}</p>
+              {sessionNotice ? (
+                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                  {sessionNotice}
+                </div>
+              ) : null}
             </div>
             {children}
           </main>
@@ -147,7 +157,13 @@ export function AdminDashboardShell({
   );
 }
 
-function SidebarContent({ mobile = false }: { mobile?: boolean }) {
+function SidebarContent({
+  mobile = false,
+  user,
+}: {
+  mobile?: boolean;
+  user: AuthUser;
+}) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-3 border-b px-6">
@@ -156,7 +172,9 @@ function SidebarContent({ mobile = false }: { mobile?: boolean }) {
         </div>
         <div>
           <div className="text-sm font-semibold">PHRI Admin</div>
-          <div className="text-muted-foreground text-xs">UI template mode</div>
+          <div className="text-muted-foreground text-xs">
+            {user.role} session active
+          </div>
         </div>
       </div>
 
@@ -205,10 +223,13 @@ function SidebarContent({ mobile = false }: { mobile?: boolean }) {
 
       <div className="border-t p-4">
         <div className="rounded-xl border bg-card p-4">
-          <div className="text-sm font-medium">Admin Prototype</div>
+          <div className="text-sm font-medium">
+            {user.fullname ?? user.username}
+          </div>
           <p className="text-muted-foreground mt-1 text-sm">
-            Clerk and backend logic are intentionally removed. Only the template
-            UI pattern is preserved.
+            {user.email
+              ? `${user.email} • ${user.role}`
+              : `${user.role} account connected to the admin workspace.`}
           </p>
           <div className="mt-4 flex gap-2">
             <Link
@@ -217,13 +238,7 @@ function SidebarContent({ mobile = false }: { mobile?: boolean }) {
             >
               Website
             </Link>
-            <Link
-              href="/admin/login"
-              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "flex-1")}
-            >
-              <LogOut className="size-4" />
-              Logout
-            </Link>
+            <AdminLogoutButton className="flex-1" variant="ghost" />
           </div>
         </div>
       </div>

@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import type { AdminSession } from "@/types/auth";
 
 type SummaryCard = {
   title: string;
@@ -131,15 +132,81 @@ const approvalsTable = [
   },
 ];
 
-export function AdminDashboardOverview() {
+const sessionSourceLabels = {
+  login: "Fresh login response",
+  session: "Current backend session",
+  profile: "Profile fallback",
+  snapshot: "Saved session snapshot",
+} as const;
+
+function formatSessionDate(value?: string) {
+  if (!value) {
+    return "Not provided by backend";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.valueOf())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
+function previewToken(token: string) {
+  return token.length > 24
+    ? `${token.slice(0, 12)}...${token.slice(-8)}`
+    : token;
+}
+
+export function AdminDashboardOverview({ session }: { session: AdminSession }) {
+  const user = session.user;
+  const greetingName = user.fullname?.split(" ")[0] ?? user.username;
+  const sessionSource = session.source
+    ? sessionSourceLabels[session.source]
+    : "Current backend session";
+
   return (
     <div className="flex flex-1 flex-col space-y-4">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-2xl font-bold tracking-tight">Hi, Welcome back</h2>
+        <h2 className="text-2xl font-bold tracking-tight">
+          Hi, {greetingName}
+        </h2>
         <div className="hidden items-center space-x-2 md:flex">
           <Button>Download Report</Button>
         </div>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardDescription>Current Session</CardDescription>
+          <CardTitle className="flex items-center gap-2">
+            {user.fullname ?? user.username}
+            <Badge variant="outline">{user.role}</Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="space-y-1">
+            <div className="text-muted-foreground text-sm">Username</div>
+            <div className="font-medium">{user.username}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-muted-foreground text-sm">Session Source</div>
+            <div className="font-medium">{sessionSource}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-muted-foreground text-sm">Session Expires</div>
+            <div className="font-medium">{formatSessionDate(session.sessionExpiry)}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-muted-foreground text-sm">Token Preview</div>
+            <div className="font-mono text-sm">{previewToken(session.token)}</div>
+          </div>
+        </CardContent>
+      </Card>
 
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>

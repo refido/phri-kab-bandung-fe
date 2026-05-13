@@ -1,12 +1,39 @@
+"use client";
+
 import Link from "next/link";
 
+import { AdminAuthDivider } from "@/components/admin/admin-auth-divider";
+import { AdminFormError } from "@/components/admin/admin-form-error";
 import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useResetPasswordForm } from "@/hooks/use-reset-password-form";
 
 import { AdminAuthLayout } from "./admin-auth-layout";
 
-export function AdminResetPasswordView() {
+type AdminResetPasswordViewProps = {
+  resetToken?: string;
+  username?: string;
+};
+
+export function AdminResetPasswordView({
+  resetToken = "",
+  username = "",
+}: AdminResetPasswordViewProps) {
+  const { form, formError, onSubmit, isSubmitting } =
+    useResetPasswordForm(resetToken);
+  const helperError = !resetToken
+    ? "Reset token is missing from the password reset flow."
+    : null;
+  const resolvedError = formError ?? helperError;
+
   return (
     <AdminAuthLayout
       topLinkHref="/admin/login"
@@ -14,48 +41,72 @@ export function AdminResetPasswordView() {
       title="Reset Password"
       description="Create a new password for the admin account. Layout and spacing stay aligned with the template gold standard."
       quote="Reset password screens should feel like a natural continuation of verification, not a brand-new interface with different visual rules."
-      quoteAuthor="PHRI admin prototype"
+      quoteAuthor="PHRI admin system"
     >
-      <form className="grid w-full gap-4">
-        <div className="grid gap-2">
-          <Label htmlFor="new-password">New Password</Label>
-          <Input id="new-password" type="password" placeholder="Enter a new password" />
-        </div>
+      {username ? (
+        <p className="text-sm text-muted-foreground">
+          Resetting password for{" "}
+          <span className="font-medium text-foreground">{username}</span>
+        </p>
+      ) : null}
 
-        <div className="grid gap-2">
-          <Label htmlFor="confirm-new-password">Confirm Password</Label>
-          <Input
-            id="confirm-new-password"
-            type="password"
-            placeholder="Confirm your new password"
+      <Form {...form}>
+        <form className="grid w-full gap-4" onSubmit={onSubmit}>
+          <FormField
+            control={form.control}
+            name="newPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>New Password</FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="Enter a new password"
+                    autoComplete="new-password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-        </div>
 
-        <Button asChild className="w-full">
-          <Link href="/admin/login">Save New Password</Link>
-        </Button>
-      </form>
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Confirm Password</FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="Confirm your new password"
+                    autoComplete="new-password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-      <div className="relative w-full">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background text-muted-foreground px-2">
-            After reset
-          </span>
-        </div>
-      </div>
+          <AdminFormError message={resolvedError} />
+
+          <Button className="w-full" type="submit" disabled={isSubmitting || !resetToken}>
+            {isSubmitting ? "Saving..." : "Save New Password"}
+          </Button>
+        </form>
+      </Form>
+
+      <AdminAuthDivider label="After reset" />
 
       <Button variant="outline" asChild className="w-full">
         <Link href="/admin/login">Return to Login</Link>
       </Button>
 
       <div className="text-muted-foreground space-y-2 px-8 text-center text-xs">
-        <p>
-          This is the final step of the frontend-only reset flow. No password is persisted yet.
-        </p>
-        <p>When backend integration is ready, this screen can post the verified token and new password.</p>
+        <p>This final step posts the verified reset token and the new password to the backend.</p>
+        <p>The visual structure still mirrors the template-auth shell instead of introducing a new pattern.</p>
       </div>
     </AdminAuthLayout>
   );

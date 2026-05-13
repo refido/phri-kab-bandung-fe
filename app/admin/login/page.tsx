@@ -1,5 +1,14 @@
-import { AdminAuthView } from "@/components/admin/admin-auth-view";
+import { redirect } from "next/navigation";
 
-export default function AdminLoginPage() {
+import { AdminAuthView } from "@/components/admin/admin-auth-view";
+import { getVerifiedAdminSession } from "@/lib/auth/server";
+
+export default async function AdminLoginPage() {
+  const sessionState = await getVerifiedAdminSession();
+
+  if (sessionState.status === "authenticated") {
+    redirect("/admin/dashboard");
+  }
+
   return <AdminAuthView mode="login" />;
 }

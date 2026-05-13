@@ -4,7 +4,6 @@ import { useState } from "react";
 import { HomePage } from "../app/pages/HomePage";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
-import { Toaster } from "../components/ui/sonner";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { AboutPage } from "./pages/AboutPage";
 import { ActiveMembersPage } from "./pages/ActiveMembersPage";
@@ -62,7 +61,6 @@ export default function App() {
         <Header currentPage={currentPage} onNavigate={handleNavigate} />
         <main>{renderPage()}</main>
         <Footer onNavigate={handleNavigate} />
-        <Toaster />
       </div>
     </LanguageProvider>
   );

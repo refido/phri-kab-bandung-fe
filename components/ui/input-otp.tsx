@@ -10,6 +10,9 @@ type InputOTPProps = {
   disabled?: boolean;
   className?: string;
   containerClassName?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  onBlur?: () => void;
 };
 
 export function InputOTP({
@@ -18,19 +21,33 @@ export function InputOTP({
   disabled,
   className,
   containerClassName,
+  value,
+  onChange,
+  onBlur,
 }: InputOTPProps) {
-  const [value, setValue] = React.useState<string[]>(() =>
+  const [internalValue, setInternalValue] = React.useState<string[]>(() =>
     Array.from({ length }, () => ""),
   );
   const inputRefs = React.useRef<Array<HTMLInputElement | null>>([]);
 
+  const resolvedValue =
+    typeof value === "string"
+      ? Array.from({ length }, (_, index) => value[index] ?? "")
+      : internalValue;
+
   const updateValue = (nextValue: string[]) => {
-    setValue(nextValue.slice(0, length));
+    const normalizedValue = nextValue.slice(0, length);
+
+    if (typeof value !== "string") {
+      setInternalValue(normalizedValue);
+    }
+
+    onChange?.(normalizedValue.join(""));
   };
 
   const handleChange = (index: number, nextChar: string) => {
     const normalized = nextChar.replace(/\D/g, "").slice(-1);
-    const nextValue = [...value];
+    const nextValue = [...resolvedValue];
     nextValue[index] = normalized;
     updateValue(nextValue);
 
@@ -43,7 +60,7 @@ export function InputOTP({
     index: number,
     event: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (event.key === "Backspace" && !value[index] && index > 0) {
+    if (event.key === "Backspace" && !resolvedValue[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
 
@@ -77,7 +94,7 @@ export function InputOTP({
 
   return (
     <div className={cn("w-full", className)}>
-      <input type="hidden" name={name} value={value.join("")} />
+      <input type="hidden" name={name} value={resolvedValue.join("")} />
       <div
         className={cn(
           "flex items-center justify-center gap-0 has-disabled:opacity-50",
@@ -96,10 +113,11 @@ export function InputOTP({
             pattern="[0-9]*"
             maxLength={1}
             disabled={disabled}
-            value={value[index]}
+            value={resolvedValue[index]}
             onChange={(event) => handleChange(index, event.target.value)}
             onKeyDown={(event) => handleKeyDown(index, event)}
             onPaste={handlePaste}
+            onBlur={onBlur}
             className={cn(
               "border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 relative flex h-10 w-10 items-center justify-center border-y border-r text-center text-sm shadow-xs outline-none transition-all first:rounded-l-md first:border-l last:rounded-r-md focus-visible:z-10 focus-visible:ring-[3px]",
             )}
