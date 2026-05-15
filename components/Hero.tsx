@@ -1,30 +1,39 @@
-import { useLanguage } from "../app/contexts/LanguageContext";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import type { Language, Translation } from "@/app/types";
+import { createTranslator, withLanguageHref } from "@/lib/site-i18n";
+
 import { Button } from "./ui/button";
 
-interface HeroProps {
-  variant?: "slate" | "purple" | "slateWithImage";
-  title: { id: string; en: string };
-  description: { id: string; en: string };
+type HeroButton = {
+  className?: string;
+  href: string;
+  icon?: ReactNode;
+  text: Translation;
+  variant?: "default" | "outline" | "secondary";
+};
+
+type HeroProps = {
   backgroundImage?: string;
+  buttons?: HeroButton[];
+  description: Translation;
+  language: Language;
   size?: "normal" | "large";
-  buttons?: Array<{
-    text: { id: string; en: string };
-    onClick: () => void;
-    variant?: "default" | "outline" | "secondary";
-    icon?: React.ReactNode;
-    className?: string;
-  }>;
-}
+  title: Translation;
+  variant?: "slate" | "purple" | "slateWithImage";
+};
 
 export function Hero({
-  variant = "slate",
-  title,
-  description,
   backgroundImage,
-  size = "normal",
   buttons,
+  description,
+  language,
+  size = "normal",
+  title,
+  variant = "slate",
 }: HeroProps) {
-  const { t } = useLanguage();
+  const t = createTranslator(language);
 
   const gradients = {
     slate: "from-slate-900 to-slate-800",
@@ -48,34 +57,36 @@ export function Hero({
         <div
           className="absolute inset-0 bg-cover bg-center opacity-20"
           style={{ backgroundImage: `url(${backgroundImage})` }}
-        ></div>
+        />
       )}
       <div
         className={`${
           backgroundImage ? "relative" : ""
-        } max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${paddingClasses}`}
+        } mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${paddingClasses}`}
       >
         <div className="max-w-3xl">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl mb-4 md:mb-6">
+          <h1 className="mb-4 text-4xl md:mb-6 md:text-5xl lg:text-6xl">
             {t(title)}
           </h1>
           <p
-            className={`text-xl md:text-2xl ${textColors[variant]} mb-8 max-w-3xl`}
+            className={`mb-8 max-w-3xl text-xl md:text-2xl ${textColors[variant]}`}
           >
             {t(description)}
           </p>
           {buttons && buttons.length > 0 && (
             <div className="flex flex-wrap gap-4">
-              {buttons.map((button, index) => (
+              {buttons.map((button) => (
                 <Button
-                  key={index}
+                  key={button.href}
                   size="lg"
                   variant={button.variant}
                   className={button.className}
-                  onClick={button.onClick}
+                  asChild
                 >
-                  {t(button.text)}
-                  {button.icon && <span className="ml-2">{button.icon}</span>}
+                  <Link href={withLanguageHref(button.href, language)}>
+                    {t(button.text)}
+                    {button.icon && <span className="ml-2">{button.icon}</span>}
+                  </Link>
                 </Button>
               ))}
             </div>

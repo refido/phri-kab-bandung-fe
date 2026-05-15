@@ -9,14 +9,15 @@ import {
 import { CallToAction } from "../../components/CallToAction";
 import { Hero } from "../../components/Hero";
 import { Card, CardContent } from "../../components/ui/card";
-import { useLanguage } from "../contexts/LanguageContext";
+import { createTranslator } from "@/lib/site-i18n";
+import type { Language } from "../types";
 
 interface HowToJoinPageProps {
-  onNavigate: (page: string) => void;
+  language: Language;
 }
 
-export function HowToJoinPage({ onNavigate }: HowToJoinPageProps) {
-  const { t } = useLanguage();
+export function HowToJoinPage({ language }: HowToJoinPageProps) {
+  const t = createTranslator(language);
 
   const steps = [
     {
@@ -122,6 +123,7 @@ export function HowToJoinPage({ onNavigate }: HowToJoinPageProps) {
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slate"
         title={{ id: "Cara Bergabung", en: "How to Join" }}
         description={{
@@ -283,6 +285,7 @@ export function HowToJoinPage({ onNavigate }: HowToJoinPageProps) {
 
       {/* CTA */}
       <CallToAction
+        language={language}
         variant="purple"
         useCard={false}
         title={{ id: "Siap Memulai?", en: "Ready to Start?" }}
@@ -293,13 +296,13 @@ export function HowToJoinPage({ onNavigate }: HowToJoinPageProps) {
         buttons={[
           {
             text: { id: "Lihat Keanggotaan", en: "View Membership" },
-            onClick: () => onNavigate("/membership"),
+            href: "/membership",
             variant: "default",
             icon: <ArrowRight className="w-4 h-4" />,
           },
           {
             text: { id: "Ajukan Sekarang", en: "Apply Now" },
-            onClick: () => onNavigate("/ajukan-listing-perusahaan"),
+            href: "/ajukan-listing-perusahaan",
             variant: "outline",
           },
         ]}

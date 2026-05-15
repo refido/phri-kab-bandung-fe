@@ -7,14 +7,15 @@ import { Hero } from "../../components/Hero";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
-import { useLanguage } from "../contexts/LanguageContext";
 import { mockEvents } from "../data/mockData";
+import type { Language } from "../types";
+import { createTranslator } from "@/lib/site-i18n";
 interface CalendarEventsPageProps {
-  onNavigate: (page: string) => void;
+  language: Language;
 }
 
-export function CalendarEventsPage({ onNavigate }: CalendarEventsPageProps) {
-  const { t, language } = useLanguage();
+export function CalendarEventsPage({ language }: CalendarEventsPageProps) {
+  const t = createTranslator(language);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -33,6 +34,7 @@ export function CalendarEventsPage({ onNavigate }: CalendarEventsPageProps) {
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slate"
         title={{ id: "Kalender & Acara", en: "Calendar & Events" }}
         description={{
@@ -169,6 +171,7 @@ export function CalendarEventsPage({ onNavigate }: CalendarEventsPageProps) {
 
       {/* CTA */}
       <CallToAction
+        language={language}
         variant="slate"
         useCard={true}
         title={{
@@ -182,7 +185,7 @@ export function CalendarEventsPage({ onNavigate }: CalendarEventsPageProps) {
         buttons={[
           {
             text: { id: "Hubungi Kami", en: "Contact Us" },
-            onClick: () => onNavigate("/contact"),
+            href: "/contact",
             variant: "default",
           },
         ]}

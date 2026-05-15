@@ -1,11 +1,22 @@
 import { ArrowRight, Calendar, User } from "lucide-react";
 import Image from "next/image";
+import { format } from "date-fns";
+import { enUS, id as idLocale } from "date-fns/locale";
 import { Hero } from "../../components/Hero";
 import { Badge } from "../../components/ui/badge";
 import { Card, CardContent } from "../../components/ui/card";
-import { useLanguage } from "../contexts/LanguageContext";
-export function ArticlesPage() {
-  const { t } = useLanguage();
+import { createTranslator } from "@/lib/site-i18n";
+import type { Language } from "../types";
+
+type ArticlesPageProps = {
+  language: Language;
+};
+
+export function ArticlesPage({ language }: ArticlesPageProps) {
+  const t = createTranslator(language);
+  const dateLocale = language === "id" ? idLocale : enUS;
+  const formatArticleDate = (date: string) =>
+    format(new Date(date), "dd MMMM yyyy", { locale: dateLocale });
 
   const articles = [
     {
@@ -62,6 +73,7 @@ export function ArticlesPage() {
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slate"
         title={{ id: "Artikel & Berita", en: "Articles & News" }}
         description={{
@@ -102,9 +114,7 @@ export function ArticlesPage() {
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
                       <span>
-                        {new Date(articles[0].date).toLocaleDateString(
-                          t({ id: "id-ID", en: "en-US" })
-                        )}
+                        {formatArticleDate(articles[0].date)}
                       </span>
                     </div>
                   </div>
@@ -150,9 +160,7 @@ export function ArticlesPage() {
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
                       <span>
-                        {new Date(article.date).toLocaleDateString(
-                          t({ id: "id-ID", en: "en-US" })
-                        )}
+                        {formatArticleDate(article.date)}
                       </span>
                     </div>
                   </div>

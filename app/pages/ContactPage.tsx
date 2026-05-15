@@ -1,43 +1,25 @@
 import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
 import { Hero } from "../../components/Hero";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
-import { useLanguage } from "../contexts/LanguageContext";
+import { createTranslator } from "@/lib/site-i18n";
+import type { Language } from "../types";
 
-export function ContactPage() {
-  const { t } = useLanguage();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
-  });
+type ContactPageProps = {
+  language: Language;
+};
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    toast.success(
-      t({
-        id: "Pesan Anda telah terkirim! Kami akan segera menghubungi Anda.",
-        en: "Your message has been sent! We will contact you soon.",
-      })
-    );
-    setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
-  };
-
-  const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
+export function ContactPage({ language }: ContactPageProps) {
+  const t = createTranslator(language);
 
   return (
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slateWithImage"
         size="large"
         backgroundImage="https://images.unsplash.com/photo-1587560699334-bea93391dcef?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
@@ -129,7 +111,12 @@ export function ContactPage() {
                   })}
                 </p>
               </div>
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form
+                action="mailto:info@phribandung.or.id"
+                method="post"
+                encType="text/plain"
+                className="space-y-6"
+              >
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
                     <Label htmlFor="name">
@@ -137,8 +124,7 @@ export function ContactPage() {
                     </Label>
                     <Input
                       id="name"
-                      value={formData.name}
-                      onChange={(e) => handleChange("name", e.target.value)}
+                      name="name"
                       required
                     />
                   </div>
@@ -146,9 +132,8 @@ export function ContactPage() {
                     <Label htmlFor="email">Email *</Label>
                     <Input
                       id="email"
+                      name="email"
                       type="email"
-                      value={formData.email}
-                      onChange={(e) => handleChange("email", e.target.value)}
                       required
                     />
                   </div>
@@ -161,9 +146,8 @@ export function ContactPage() {
                     </Label>
                     <Input
                       id="phone"
+                      name="phone"
                       type="tel"
-                      value={formData.phone}
-                      onChange={(e) => handleChange("phone", e.target.value)}
                     />
                   </div>
                   <div>
@@ -172,8 +156,7 @@ export function ContactPage() {
                     </Label>
                     <Input
                       id="subject"
-                      value={formData.subject}
-                      onChange={(e) => handleChange("subject", e.target.value)}
+                      name="subject"
                       required
                     />
                   </div>
@@ -185,9 +168,8 @@ export function ContactPage() {
                   </Label>
                   <Textarea
                     id="message"
+                    name="message"
                     rows={6}
-                    value={formData.message}
-                    onChange={(e) => handleChange("message", e.target.value)}
                     required
                   />
                 </div>

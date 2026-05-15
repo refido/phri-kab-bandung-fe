@@ -2,7 +2,6 @@ import {
   Building2,
   CheckCircle2, Utensils
 } from "lucide-react";
-import { useState } from "react";
 import { CallToAction } from "../../components/CallToAction";
 import { Hero } from "../../components/Hero";
 import { Card, CardContent } from "../../components/ui/card";
@@ -20,19 +19,19 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../components/ui/tabs";
-import { useLanguage } from "../contexts/LanguageContext";
 import {
   hotelTiers,
   restaurantTiers
 } from "../data/membershipTiers";
+import type { Language } from "../types";
+import { createTranslator } from "@/lib/site-i18n";
 
 interface MembershipPageProps {
-  onNavigate: (page: string) => void;
+  language: Language;
 }
 
-export function MembershipPage({ onNavigate }: MembershipPageProps) {
-  const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState("hotels");
+export function MembershipPage({ language }: MembershipPageProps) {
+  const t = createTranslator(language);
 
   const benefits = [
     {
@@ -81,6 +80,7 @@ export function MembershipPage({ onNavigate }: MembershipPageProps) {
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slateWithImage"
         size="large"
         backgroundImage="https://images.unsplash.com/photo-1591194570502-c801051a2937?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
@@ -94,7 +94,7 @@ export function MembershipPage({ onNavigate }: MembershipPageProps) {
       {/* Membership Tables */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <Tabs defaultValue="hotels">
             <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-12">
               <TabsTrigger value="hotels">
                 <Building2 className="w-4 h-4 mr-2" />
@@ -223,6 +223,7 @@ export function MembershipPage({ onNavigate }: MembershipPageProps) {
 
       {/* CTA */}
       <CallToAction
+        language={language}
         variant="purple"
         useCard={true}
         title={{ id: "Siap Bergabung?", en: "Ready to Join?" }}
@@ -233,12 +234,12 @@ export function MembershipPage({ onNavigate }: MembershipPageProps) {
         buttons={[
           {
             text: { id: "Cara Bergabung", en: "How to Join" },
-            onClick: () => onNavigate("/how-to-join"),
+            href: "/how-to-join",
             variant: "default",
           },
           {
             text: { id: "Hubungi Kami", en: "Contact Us" },
-            onClick: () => onNavigate("/contact"),
+            href: "/contact",
             variant: "secondary",
           },
         ]}

@@ -2,16 +2,17 @@ import { Briefcase, Building2, Handshake } from "lucide-react";
 import { CallToAction } from "../../components/CallToAction";
 import { Hero } from "../../components/Hero";
 import { Card, CardContent } from "../../components/ui/card";
-import { useLanguage } from "../contexts/LanguageContext";
+import { createTranslator } from "@/lib/site-i18n";
+import type { Language } from "../types";
 
 interface AssociatedMembersPageProps {
-  onNavigate: (page: string) => void;
+  language: Language;
 }
 
 export function AssociatedMembersPage({
-  onNavigate,
+  language,
 }: AssociatedMembersPageProps) {
-  const { t } = useLanguage();
+  const t = createTranslator(language);
 
   const associatedOrgs = [
     {
@@ -47,6 +48,7 @@ export function AssociatedMembersPage({
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slate"
         title={{ id: "Anggota Asosiasi", en: "Associated Members" }}
         description={{
@@ -113,7 +115,7 @@ export function AssociatedMembersPage({
                 </h3>
                 <ul className="space-y-2 text-slate-700">
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-purple-600">-</span>
                     <span>
                       {t({
                         id: "Akses ke sumber daya mitra",
@@ -122,7 +124,7 @@ export function AssociatedMembersPage({
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-purple-600">-</span>
                     <span>
                       {t({
                         id: "Peluang kolaborasi bisnis",
@@ -131,7 +133,7 @@ export function AssociatedMembersPage({
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-purple-600">-</span>
                     <span>
                       {t({
                         id: "Pembaruan industri eksklusif",
@@ -153,7 +155,7 @@ export function AssociatedMembersPage({
                 </h3>
                 <ul className="space-y-2 text-slate-700">
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-purple-600">-</span>
                     <span>
                       {t({
                         id: "Jangkauan ke jaringan perhotelan",
@@ -162,13 +164,13 @@ export function AssociatedMembersPage({
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-purple-600">-</span>
                     <span>
                       {t({ id: "Program bersama", en: "Joint programs" })}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-purple-600">-</span>
                     <span>
                       {t({ id: "Visibilitas merek", en: "Brand visibility" })}
                     </span>
@@ -182,6 +184,7 @@ export function AssociatedMembersPage({
 
       {/* CTA */}
       <CallToAction
+        language={language}
         variant="purple"
         useCard={true}
         title={{
@@ -195,7 +198,7 @@ export function AssociatedMembersPage({
         buttons={[
           {
             text: { id: "Hubungi Kami", en: "Contact Us" },
-            onClick: () => onNavigate("/contact"),
+            href: "/contact",
             variant: "default",
           },
         ]}

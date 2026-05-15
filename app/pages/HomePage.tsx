@@ -10,15 +10,16 @@ import {
 import { CallToAction } from "../../components/CallToAction";
 import { Hero } from "../../components/Hero";
 import { Card, CardContent } from "../../components/ui/card";
-import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../data/translations";
+import type { Language } from "../types";
+import { createTranslator } from "@/lib/site-i18n";
 
 interface HomePageProps {
-  onNavigate: (page: string) => void;
+  language: Language;
 }
 
-export function HomePage({ onNavigate }: HomePageProps) {
-  const { t } = useLanguage();
+export function HomePage({ language }: HomePageProps) {
+  const t = createTranslator(language);
 
   const stats = [
     {
@@ -69,6 +70,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slateWithImage"
         size="large"
         backgroundImage="/background.jpeg"
@@ -77,13 +79,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
         buttons={[
           {
             text: translations.hero.joinNow,
-            onClick: () => onNavigate("/how-to-join"),
+            href: "/how-to-join",
             className: "bg-purple-700 hover:bg-purple-800",
             icon: <ArrowRight className="w-4 h-4" />,
           },
           {
             text: translations.hero.exploreMembership,
-            onClick: () => onNavigate("/membership"),
+            href: "/membership",
             variant: "outline",
             className:
               "bg-white/10 border-white/20 text-white hover:bg-white/20",
@@ -181,6 +183,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
       {/* CTA */}
       <CallToAction
+        language={language}
         variant="purple"
         useCard={false}
         title={{ id: "Siap Bergabung?", en: "Ready to Join?" }}
@@ -191,13 +194,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
         buttons={[
           {
             text: { id: "Cara Bergabung", en: "How to Join" },
-            onClick: () => onNavigate("/how-to-join"),
+            href: "/how-to-join",
             variant: "default",
             icon: <ArrowRight className="w-4 h-4" />,
           },
           {
             text: translations.hero.viewDirectory,
-            onClick: () => onNavigate("/active-member"),
+            href: "/active-member",
             variant: "secondary",
           },
         ]}

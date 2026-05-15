@@ -1,3 +1,5 @@
+"use client";
+
 import {
   AlertCircle,
   CheckCircle,
@@ -23,10 +25,15 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { Textarea } from "../../components/ui/textarea";
-import { useLanguage } from "../contexts/LanguageContext";
+import { createTranslator } from "@/lib/site-i18n";
+import type { Language } from "../types";
 
-export function SubmitListingPage() {
-  const { t } = useLanguage();
+type SubmitListingPageProps = {
+  language: Language;
+};
+
+export function SubmitListingPage({ language }: SubmitListingPageProps) {
+  const t = createTranslator(language);
   const [step, setStep] = useState(1);
   const [files, setFiles] = useState<File[]>([]);
   const [termsAgreed, setTermsAgreed] = useState(false);
@@ -246,6 +253,7 @@ export function SubmitListingPage() {
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slate"
         title={{
           id: "Ajukan Listing Perusahaan",

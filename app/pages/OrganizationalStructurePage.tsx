@@ -13,10 +13,17 @@ import {
 } from "lucide-react";
 import { Hero } from "../../components/Hero";
 import { Card, CardContent } from "../../components/ui/card";
-import { useLanguage } from "../contexts/LanguageContext";
+import { createTranslator } from "@/lib/site-i18n";
+import type { Language } from "../types";
 
-export function OrganizationalStructurePage() {
-  const { t } = useLanguage();
+type OrganizationalStructurePageProps = {
+  language: Language;
+};
+
+export function OrganizationalStructurePage({
+  language,
+}: OrganizationalStructurePageProps) {
+  const t = createTranslator(language);
 
   const board = [
     {
@@ -139,6 +146,7 @@ export function OrganizationalStructurePage() {
     <div>
       {/* Hero */}
       <Hero
+        language={language}
         variant="slate"
         title={{ id: "Struktur Organisasi", en: "Organizational Structure" }}
         description={{

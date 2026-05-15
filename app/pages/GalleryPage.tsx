@@ -1,45 +1,54 @@
-import { X } from "lucide-react";
+import { format } from "date-fns";
+import { enUS, id as idLocale } from "date-fns/locale";
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+
 import { Hero } from "../../components/Hero";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
-import { Dialog, DialogContent } from "../../components/ui/dialog";
-import { useLanguage } from "../contexts/LanguageContext";
+import { createTranslator, withLanguageHref } from "@/lib/site-i18n";
 import { mockGalleryItems } from "../data/mockData";
+import type { Language } from "../types";
 
-export function GalleryPage() {
-  const { t } = useLanguage();
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+type GalleryPageProps = {
+  categoryFilter?: string;
+  language: Language;
+};
 
-  const categories = [
-    { value: "all", label: { id: "Semua", en: "All" } },
-    { value: "events", label: { id: "Acara", en: "Events" } },
-    { value: "members", label: { id: "Anggota", en: "Members" } },
-    {
-      value: "sustainability",
-      label: { id: "Keberlanjutan", en: "Sustainability" },
-    },
-    { value: "awards", label: { id: "Penghargaan", en: "Awards" } },
-    { value: "regional", label: { id: "Regional", en: "Regional" } },
-  ];
+const categories = [
+  { value: "all", label: { id: "Semua", en: "All" } },
+  { value: "events", label: { id: "Acara", en: "Events" } },
+  { value: "members", label: { id: "Anggota", en: "Members" } },
+  {
+    value: "sustainability",
+    label: { id: "Keberlanjutan", en: "Sustainability" },
+  },
+  { value: "awards", label: { id: "Penghargaan", en: "Awards" } },
+  { value: "regional", label: { id: "Regional", en: "Regional" } },
+] as const;
 
+export function GalleryPage({
+  categoryFilter = "all",
+  language,
+}: GalleryPageProps) {
+  const t = createTranslator(language);
+  const dateLocale = language === "id" ? idLocale : enUS;
   const filteredItems =
-    selectedCategory === "all"
+    categoryFilter === "all"
       ? mockGalleryItems
-      : mockGalleryItems.filter((item) => item.category === selectedCategory);
+      : mockGalleryItems.filter((item) => item.category === categoryFilter);
 
   const getCategoryLabel = (category: string) => {
-    const cat = categories.find((c) => c.value === category);
-    return cat ? t(cat.label) : category;
+    const match = categories.find((item) => item.value === category);
+
+    return match ? t(match.label) : category;
   };
 
   return (
     <div>
-      {/* Hero */}
       <Hero
+        language={language}
         variant="slate"
         title={{ id: "Galeri", en: "Gallery" }}
         description={{
@@ -48,29 +57,33 @@ export function GalleryPage() {
         }}
       />
 
-      {/* Gallery */}
       <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Filters */}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap gap-2">
                 {categories.map((category) => (
                   <Button
                     key={category.value}
-                    variant={
-                      selectedCategory === category.value
-                        ? "default"
-                        : "outline"
-                    }
+                    variant={categoryFilter === category.value ? "default" : "outline"}
                     className={
-                      selectedCategory === category.value
+                      categoryFilter === category.value
                         ? "bg-purple-600 hover:bg-purple-700"
                         : ""
                     }
-                    onClick={() => setSelectedCategory(category.value)}
+                    asChild
                   >
-                    {t(category.label)}
+                    <Link
+                      href={withLanguageHref(
+                        "/gallery",
+                        language,
+                        category.value === "all"
+                          ? undefined
+                          : { category: category.value },
+                      )}
+                    >
+                      {t(category.label)}
+                    </Link>
                   </Button>
                 ))}
               </div>
@@ -81,31 +94,31 @@ export function GalleryPage() {
             </p>
           </div>
 
-          {/* Masonry Grid */}
-          <div className="columns-1 md:columns-2 lg:columns-3 gap-4 space-y-4">
+          <div className="columns-1 gap-4 space-y-4 md:columns-2 lg:columns-3">
             {filteredItems.map((item) => (
               <Card
                 key={item.id}
-                className="break-inside-avoid border-0 shadow-md hover:shadow-xl transition-shadow cursor-pointer overflow-hidden"
-                onClick={() => setSelectedImage(item.id)}
+                className="break-inside-avoid overflow-hidden border-0 shadow-md transition-shadow hover:shadow-xl"
               >
-                <Image
-                  src={item.image}
-                  alt={t(item.caption)}
-                  className="w-full object-cover"
-                  width={1080}
-                  height={720}
-                  loading="lazy"
-                />
+                <a href={item.image} target="_blank" rel="noopener noreferrer">
+                  <Image
+                    src={item.image}
+                    alt={t(item.caption)}
+                    className="w-full object-cover"
+                    width={1080}
+                    height={720}
+                    loading="lazy"
+                  />
+                </a>
                 <div className="p-4">
-                  <Badge className="bg-purple-100 text-purple-700 mb-2">
+                  <Badge className="mb-2 bg-purple-100 text-purple-700">
                     {getCategoryLabel(item.category)}
                   </Badge>
-                  <p className="text-slate-700 text-sm">{t(item.caption)}</p>
-                  <p className="text-slate-500 text-xs mt-1">
-                    {new Date(item.date).toLocaleDateString(
-                      t({ id: "id-ID", en: "en-US" })
-                    )}
+                  <p className="text-sm text-slate-700">{t(item.caption)}</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {format(new Date(item.date), "dd MMMM yyyy", {
+                      locale: dateLocale,
+                    })}
                   </p>
                 </div>
               </Card>
@@ -113,7 +126,7 @@ export function GalleryPage() {
           </div>
 
           {filteredItems.length === 0 && (
-            <div className="text-center py-16">
+            <div className="py-16 text-center">
               <p className="text-slate-600">
                 {t({
                   id: "Tidak ada foto dalam kategori ini",
@@ -124,49 +137,6 @@ export function GalleryPage() {
           )}
         </div>
       </section>
-
-      {/* Lightbox */}
-      <Dialog
-        open={selectedImage !== null}
-        onOpenChange={() => setSelectedImage(null)}
-      >
-        <DialogContent className="max-w-6xl p-0">
-          {selectedImage &&
-            (() => {
-              const item = mockGalleryItems.find((i) => i.id === selectedImage);
-              if (!item) return null;
-              return (
-                <div className="relative">
-                  <button
-                    onClick={() => setSelectedImage(null)}
-                    className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                  <Image
-                    src={item.image}
-                    alt={t(item.caption)}
-                    className="w-full h-auto max-h-[90vh] object-contain"
-                    width={1080}
-                    height={720}
-                    loading="lazy"
-                  />
-                  <div className="p-6 bg-white">
-                    <Badge className="bg-purple-100 text-purple-700 mb-2">
-                      {getCategoryLabel(item.category)}
-                    </Badge>
-                    <p className="text-slate-900 mb-1">{t(item.caption)}</p>
-                    <p className="text-slate-500 text-sm">
-                      {new Date(item.date).toLocaleDateString(
-                        t({ id: "id-ID", en: "en-US" })
-                      )}
-                    </p>
-                  </div>
-                </div>
-              );
-            })()}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
