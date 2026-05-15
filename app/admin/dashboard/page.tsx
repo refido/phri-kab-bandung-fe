@@ -6,6 +6,8 @@ export default function AdminDashboardPage() {
     <AdminDashboardShell
       title="Dashboard Admin PHRI"
       description="Pantau keanggotaan, listing perusahaan, dan agenda operasional dalam satu tampilan yang mengikuti template UI."
+      breadcrumb="Admin / Dashboard"
+      activeHref="/admin/dashboard"
     >
       <AdminDashboardOverview />
     </AdminDashboardShell>

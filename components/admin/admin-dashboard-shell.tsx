@@ -2,43 +2,41 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   Bell,
+  BookOpenText,
   Building2,
   CalendarDays,
+  FileText,
+  Images,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageSquareText,
+  Newspaper,
   Search,
   Settings2,
   ShieldCheck,
   UsersRound,
+  type LucideIcon,
 } from "lucide-react";
 
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 type AdminDashboardShellProps = {
   children: ReactNode;
   title: string;
   description: string;
+  breadcrumb?: string;
+  activeHref?: string;
 };
 
 type NavSection = {
   label: string;
   items: Array<{
     title: string;
-    href?: string;
-    icon: typeof LayoutDashboard;
-    active?: boolean;
+    href: string;
+    icon: LucideIcon;
   }>;
 };
 
@@ -50,31 +48,60 @@ const navSections: NavSection[] = [
         title: "Dashboard",
         href: "/admin/dashboard",
         icon: LayoutDashboard,
-        active: true,
       },
       {
         title: "Members",
+        href: "/admin/members",
         icon: UsersRound,
       },
       {
         title: "Listings",
+        href: "/admin/listings",
         icon: Building2,
       },
     ],
   },
   {
-    label: "Management",
+    label: "Content",
     items: [
       {
+        title: "Articles",
+        href: "/admin/articles",
+        icon: Newspaper,
+      },
+      {
         title: "Events",
+        href: "/admin/events",
         icon: CalendarDays,
       },
       {
+        title: "Gallery",
+        href: "/admin/gallery",
+        icon: Images,
+      },
+      {
+        title: "Pages",
+        href: "/admin/pages",
+        icon: BookOpenText,
+      },
+    ],
+  },
+  {
+    label: "Operations",
+    items: [
+      {
         title: "Messages",
-        icon: MessageSquareText,
+        href: "/admin/messages",
+        icon: Inbox,
+      },
+      {
+        title: "Files",
+        href: "/admin/files",
+        icon: FileText,
       },
       {
         title: "Settings",
+        href: "/admin/settings",
         icon: Settings2,
       },
     ],
@@ -85,36 +112,35 @@ export function AdminDashboardShell({
   children,
   title,
   description,
+  breadcrumb = "Dashboard / Overview",
+  activeHref = "/admin/dashboard",
 }: AdminDashboardShellProps) {
   return (
     <div className="min-h-screen bg-muted/40">
       <div className="grid min-h-screen lg:grid-cols-[280px_1fr]">
         <aside className="hidden border-r bg-background lg:flex lg:flex-col">
-          <SidebarContent />
+          <SidebarContent activeHref={activeHref} />
         </aside>
 
         <div className="flex min-w-0 flex-col">
           <header className="flex h-16 items-center gap-4 border-b bg-background px-4 lg:px-6">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon-sm" className="lg:hidden">
-                  <Menu className="size-4" />
-                  <span className="sr-only">Open sidebar</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-72 p-0">
-                <SheetHeader className="border-b px-6 py-4 text-left">
-                  <SheetTitle>PHRI Admin</SheetTitle>
-                  <SheetDescription>
-                    Template-aligned admin navigation.
-                  </SheetDescription>
-                </SheetHeader>
-                <SidebarContent mobile />
-              </SheetContent>
-            </Sheet>
+            <details className="group relative lg:hidden">
+              <summary
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "icon-sm" }),
+                  "list-none [&::-webkit-details-marker]:hidden",
+                )}
+              >
+                <Menu className="size-4" />
+                <span className="sr-only">Open sidebar</span>
+              </summary>
+              <div className="absolute left-0 top-10 z-50 h-[calc(100dvh-5rem)] w-72 overflow-hidden rounded-lg border bg-background shadow-lg">
+                <SidebarContent activeHref={activeHref} mobile />
+              </div>
+            </details>
 
             <div className="min-w-0">
-              <p className="text-muted-foreground text-xs">Dashboard / Overview</p>
+              <p className="text-muted-foreground text-xs">{breadcrumb}</p>
               <h1 className="truncate text-lg font-semibold">{title}</h1>
             </div>
 
@@ -147,7 +173,13 @@ export function AdminDashboardShell({
   );
 }
 
-function SidebarContent({ mobile = false }: { mobile?: boolean }) {
+function SidebarContent({
+  activeHref,
+  mobile = false,
+}: {
+  activeHref: string;
+  mobile?: boolean;
+}) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-3 border-b px-6">
@@ -156,7 +188,7 @@ function SidebarContent({ mobile = false }: { mobile?: boolean }) {
         </div>
         <div>
           <div className="text-sm font-semibold">PHRI Admin</div>
-          <div className="text-muted-foreground text-xs">UI template mode</div>
+          <div className="text-muted-foreground text-xs">Operations console</div>
         </div>
       </div>
 
@@ -170,31 +202,19 @@ function SidebarContent({ mobile = false }: { mobile?: boolean }) {
               <nav className="grid gap-1">
                 {section.items.map((item) => {
                   const Icon = item.icon;
+                  const isActive = activeHref === item.href;
                   const className = cn(
                     buttonVariants({
-                      variant: item.active ? "secondary" : "ghost",
+                      variant: isActive ? "secondary" : "ghost",
                     }),
                     "w-full justify-start gap-3 px-3",
                   );
 
-                  if (item.href) {
-                    return (
-                      <Link key={item.title} href={item.href} className={className}>
-                        <Icon className="size-4" />
-                        {item.title}
-                      </Link>
-                    );
-                  }
-
                   return (
-                    <button
-                      key={item.title}
-                      type="button"
-                      className={cn(className, "text-muted-foreground")}
-                    >
+                    <Link key={item.title} href={item.href} className={className}>
                       <Icon className="size-4" />
                       {item.title}
-                    </button>
+                    </Link>
                   );
                 })}
               </nav>
@@ -205,10 +225,10 @@ function SidebarContent({ mobile = false }: { mobile?: boolean }) {
 
       <div className="border-t p-4">
         <div className="rounded-xl border bg-card p-4">
-          <div className="text-sm font-medium">Admin Prototype</div>
+          <div className="text-sm font-medium">PHRI Operations</div>
           <p className="text-muted-foreground mt-1 text-sm">
-            Clerk and backend logic are intentionally removed. Only the template
-            UI pattern is preserved.
+            Manage member records, public content, and inquiry workflows from a
+            consistent admin workspace.
           </p>
           <div className="mt-4 flex gap-2">
             <Link
